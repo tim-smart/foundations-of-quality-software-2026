@@ -14,13 +14,13 @@ export interface Room {
 }
 
 /** The voter was removed from the session. */
-export class ParticipantRemoved extends Data.TaggedError("ParticipantRemoved")<{ readonly participant: string }> {}
+export class ParticipantRemoved extends Data.TaggedError("ParticipantRemoved") {}
 
 /** The poll is not open. */
 export class PollNotActive extends Data.TaggedError("PollNotActive") {}
 
 /** The answer is not one of the poll's options. */
-export class InvalidResponse extends Data.TaggedError("InvalidResponse")<{ readonly option: string }> {}
+export class InvalidResponse extends Data.TaggedError("InvalidResponse") {}
 
 export const say = {
   counted: "Your vote was counted.",
@@ -35,11 +35,9 @@ export const cast = (
   ballot: Ballot
 ): Effect.Effect<void, ParticipantRemoved | PollNotActive | InvalidResponse> =>
   Effect.gen(function* () {
-    if (room.removed.has(ballot.participant)) {
-      return yield* new ParticipantRemoved({ participant: ballot.participant })
-    }
+    if (room.removed.has(ballot.participant)) return yield* new ParticipantRemoved()
     if (!room.active) return yield* new PollNotActive()
-    if (!room.options.includes(ballot.option)) return yield* new InvalidResponse({ option: ballot.option })
+    if (!room.options.includes(ballot.option)) return yield* new InvalidResponse()
     yield* Effect.sync(() => room.save(ballot))
   })
 
